@@ -1,6 +1,8 @@
 # AI-DLC 项目模板（会员积分系统 demo）
 
-这是一个 **GitHub template repository**：用它生成的每个项目仓库，都自带一套按 **AWS AI-DLC（AI-Driven Development Life Cycle）** 运作的工作方式——
+> 基于 **AI-DLC 2.0**：开源参考实现 [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows) **v2.11.5**。
+
+这是一个 **GitHub template repository**：用它生成的每个项目仓库，都自带一套按 **AWS AI-DLC 2.0（AI-Driven Development Life Cycle）** 运作的工作方式——
 
 - **业务和开发共用一张 GitHub Projects 看板**：看板的列就是 AI-DLC 的关键节点，"🤖 AI 执行"和"👤 人工 Gate"交替出现，一眼看出现在卡在谁身上。
 - **AI 负责执行，人负责审批**：AI（本地 Kiro CLI，或 GitHub 上的 Copilot cloud agent）生成需求、设计、代码，并以 PR 的形式提交；人通过 Issue 评论指令 / PR Review / Environment 审批来把关。
