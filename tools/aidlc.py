@@ -1406,7 +1406,7 @@ def copilot_handoff(ctx: Ctx, issue: Issue, stage: str, revision: int, feedback:
         prompt = doc_prompt(ctx, issue, stage, revision, feedback, [], prior)
         deliver = [cfg.marker("pr_marker_intent", number=n), cfg.marker("pr_marker_stage", stage=stage)]
         scope = f"只修改 `{out_dir}/`"
-        after = f"Copilot 开 PR 后，开发者运行 `python tools/aidlc.py finalize {n}` 把 Intent 推进到 Gate。"
+        after = f"Copilot 开 PR 后，开发者在 IDE 中对 AI 说「Copilot 的 PR 好了，继续 #{n}」（`aidlc-board` skill；也可直接运行 `python3 tools/aidlc.py finalize {n}`），把 Intent 推进到 Gate。"
     body = "\n".join([
         RUNNER_MARK.format(stage=stage) if stage != "code" else "<!-- aidlc-runner stage=code -->",
         f"### @copilot 请执行 AI-DLC 阶段：{st['aidlc_stages']}",
@@ -1645,8 +1645,8 @@ def publish_code_pr(ctx: Ctx, issue: Issue, d: dict, pr: dict | None) -> None:
         f"- 测试：{'pytest 全部通过' if passed else 'pytest **失败**，PR 为 draft，需要开发者介入'}",
         f"- 改动 {len(files)} 个文件",
         "",
-        "**下一步**：开发负责人在 PR 上 Review（Approve 后合并；Request changes 后重新运行 "
-        f"`python tools/aidlc.py run {n}`）。",
+        "**下一步**：开发负责人在 PR 上 Review（Approve 后合并；Request changes 后，开发者在 IDE 中对 AI 说"
+        f"「按 Review 意见修订 Unit #{n}」，由 `aidlc-board` skill 修订）。",
     ]))
     print(f"\n完成：Unit #{n} 代码 PR {pr['url']}（测试{'通过' if passed else '失败'}）")
 
