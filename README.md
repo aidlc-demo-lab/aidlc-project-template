@@ -108,6 +108,19 @@ python tools/aidlc.py run 7 --offline --fake-kind unit         # 离线演练 Un
 
 其他选项：`--timeout <分钟>`（Kiro 单次超时，默认 30）、`--kiro-model <model>`、`--agent kiro|copilot`。
 
+### 在 IDE 里用自然语言驱动（`aidlc-board` skill）
+
+仓库自带 Agent Skill `aidlc-board`，Kiro（IDE 与 CLI）和 GitHub Copilot（VS Code 等的 agent mode、Copilot CLI）都会自动加载。开发者不用记命令，直接对 AI 说：
+
+- “Intent #1 现在到哪一步了？各个 Unit 呢？”
+- “跑 Intent #1 的下一阶段” / “为 Unit #8 生成代码”
+- “push 完了，继续”（手动推送模式下执行 `publish`）
+- “把 #8 交给 Copilot”
+
+skill 会先用 `status` 和 sub-issue 列表确认看板状态（**以看板为准，不依据本地 git 分支**），再调用 `tools/aidlc.py`；遇到人工 Gate、手动推送时会停下来告诉你该谁做什么。它不会替人发 `/approve`、批准 PR 或部署，也不会执行 `git push --no-verify`。
+
+在 Kiro 中也可以用 `/aidlc-board` 斜杠命令显式调用。
+
 ## 5. 切换 AI：Kiro ↔ Copilot
 
 | | 沙箱（Kiro CLI） | 客户 GHEC（GitHub Copilot） |
@@ -124,6 +137,7 @@ python tools/aidlc.py run 7 --offline --fake-kind unit         # 离线演练 Un
 
 - 单一来源：`aidlc/rules/aidlc-core.md`（AI-DLC 原则精简版 + 本仓库约定：人在回路、先提问再假设、产物位置、分支与 PR 标记、AI 不运行 git）。
 - 生成：`python tools/sync_ai_rules.py` → `.kiro/steering/aidlc.md`（`inclusion: always`）、`AGENTS.md`、`.github/copilot-instructions.md`。CI 可用 `--check` 检查是否最新。
+- Agent Skills：源文件 `aidlc/skills/<name>/SKILL.md`，同一脚本生成到 `.kiro/skills/`（Kiro）和 `.agents/skills/`（GitHub Copilot、Kiro CLI）。
 - 各阶段 prompt：`tools/prompts/{ideation,requirements,design,code}.md`（问题格式见 `_questions-format.md`）。
 - 上游原文：`aidlc/upstream/v2.11.5/`（`awslabs/aidlc-workflows` v2.11.5 部分文件的原样副本，MIT-0 许可）。
 
@@ -132,8 +146,10 @@ python tools/aidlc.py run 7 --offline --fake-kind unit         # 离线演练 Un
 ```
 .github/                 Issue 表单、CODEOWNERS、Actions（intake / gate-command / code-pr / ci / deploy）、看板配置副本
 .kiro/steering/          Kiro 规则（生成）
+.kiro/skills/  .agents/skills/   aidlc-board Agent Skill（生成）
 AGENTS.md                通用 AI agent 规则（生成）
 aidlc/rules/             AI 规则单一来源
+aidlc/skills/            Agent Skills 单一来源
 aidlc/upstream/v2.11.5/  上游 AI-DLC 规则原文
 aidlc-docs/              AI-DLC 产物（每个 Intent 一个目录）
 app/  tests/             会员积分系统代码与测试
