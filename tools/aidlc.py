@@ -1706,7 +1706,25 @@ def setup_identity(ctx: Ctx) -> None:
     info(f"AI 身份：{app.bot_login}（commit 作者 {app.bot_email}）")
 
 
+def pending_hint(n: int) -> str | None:
+    """本地有“已提交、等待 push/publish”的记录时返回提示（手动推送模式的中间状态）。"""
+    path = pending_path(n)
+    if not path.exists():
+        return None
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    branch = d.get("branch", "?")
+    return (f"#{n} 已在本地生成并提交（分支 {branch}），正在等待推送和发布：\n"
+            f"  1. 如尚未推送：git push -u origin {branch}\n"
+            f"  2. 推送后：python3 tools/aidlc.py publish {n}")
+
+
 def cmd_run(args: argparse.Namespace) -> int:
+    hint = pending_hint(args.number)
+    if hint and not getattr(args, "dry_run", False):
+        raise RunnerError(hint + "\n不要重新运行 run，以免重复生成。")
     ctx = make_ctx(args)
     step(f"读取 issue #{args.number} 与看板状态")
     issue = ctx.gh.issue(args.number)
@@ -1783,6 +1801,10 @@ def cmd_status(args: argparse.Namespace) -> int:
                 v = f"{v}（{cfg.option_value(key, v)}）" if v else v
             print(f"  {name:<16} {v if v not in (None, '') else '—'}")
     status = current_status(ctx, issue)
+    hint = pending_hint(issue.number)
+    if hint:
+        print("\n下一步（待发布）：" + hint)
+        return 0
     if issue.kind == "intent" and status in DOC_STAGE_BY_STATUS:
         print(f"\n下一步：python tools/aidlc.py run {issue.number}   # AI 执行 {DOC_STAGE_BY_STATUS[status]} 阶段")
     elif issue.kind == "unit" and status == "build_ai":
