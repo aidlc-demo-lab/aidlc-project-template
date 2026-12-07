@@ -3,7 +3,7 @@
 这是一个 **GitHub template repository**：用它生成的每个项目仓库，都自带一套按 **AWS AI-DLC（AI-Driven Development Life Cycle）** 运作的工作方式——
 
 - **业务和开发共用一张 GitHub Projects 看板**：看板的列就是 AI-DLC 的关键节点，"🤖 AI 执行"和"👤 人工 Gate"交替出现，一眼看出现在卡在谁身上。
-- **AI 负责执行，人负责审批**：AI（沙箱用 Kiro CLI，客户环境用 GitHub Copilot）生成需求、设计、代码，并以 PR 的形式提交；人通过 Issue 评论指令 / PR Review / Environment 审批来把关。
+- **AI 负责执行，人负责审批**：AI（本地 Kiro CLI，或 GitHub 上的 Copilot cloud agent）生成需求、设计、代码，并以 PR 的形式提交；人通过 Issue 评论指令 / PR Review / Environment 审批来把关。
 - **AI 可替换**：看板、Gate、产物格式与具体 AI 工具无关，Kiro ↔ Copilot 切换只改一个变量。
 
 Demo 产品是 **会员积分系统**（Python FastAPI）。仓库里目前只有骨架（`/health`），功能会在 demo 现场由 AI 按 Unit 逐个生成。
@@ -59,7 +59,7 @@ Demo 产品是 **会员积分系统**（Python FastAPI）。仓库里目前只�
 gh auth login
 gh auth refresh -s project
 
-# 2) Kiro CLI（沙箱环境的 AI）
+# 2) Kiro CLI（使用 Kiro 作为 AI 时需要；使用 Copilot 时可跳过）
 kiro-cli login
 
 # 3) Python 环境（runner 会优先使用仓库根目录的 .venv 运行 pytest）
@@ -123,7 +123,7 @@ skill 会先用 `status` 和 sub-issue 列表确认看板状态（**以看板为
 
 ## 5. 切换 AI：Kiro ↔ Copilot
 
-| | 沙箱（Kiro CLI） | 客户 GHEC（GitHub Copilot） |
+| | Kiro CLI（开发者本机） | GitHub Copilot cloud agent（GHEC + Copilot Business/Enterprise） |
 |---|---|---|
 | 设置 | repo variable `AIDLC_AI_AGENT=Kiro` | `AIDLC_AI_AGENT=Copilot`（或单次 `--agent copilot`） |
 | AI 在哪里跑 | 开发者本机：`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "<prompt>"` | GitHub 上的 Copilot coding agent |
@@ -131,7 +131,11 @@ skill 会先用 `status` 和 sub-issue 列表确认看板状态（**以看板为
 | 之后 | 自动进入 Gate | 文档阶段：Copilot 开好 PR 后运行 `python tools/aidlc.py finalize <N>`（补标记/标签、统计问题、推进到 Gate、评论摘要）；代码阶段：`code-pr.yml` 自动推进到代码评审 |
 | AI 规则 | `.kiro/steering/aidlc.md` | `AGENTS.md`、`.github/copilot-instructions.md` |
 
-`--agent copilot` 路径是为**客户 GHEC 环境**准备的：需要组织开通 Copilot coding agent，且执行 runner 的人有 Copilot 许可（指派 Copilot 使用本人令牌）。注意 Copilot 会自己决定分支名（通常是 `copilot/…`），所以 runner 要求它在 PR 描述里写入 `AIDLC-Intent: #N` / `AIDLC-Stage: <stage>`（或 `AIDLC-Unit: #M` / `Closes #M`）标记；`finalize` 按标记查找 PR，也可以 `--pr <编号>` 指定。
+`--agent copilot` 路径适用于 **GitHub Enterprise Cloud + Copilot** 环境：需要组织开通 Copilot coding agent，且执行 runner 的人有 Copilot 许可（指派 Copilot 使用本人令牌）。注意 Copilot 会自己决定分支名（通常是 `copilot/…`），所以 runner 要求它在 PR 描述里写入 `AIDLC-Intent: #N` / `AIDLC-Stage: <stage>`（或 `AIDLC-Unit: #M` / `Closes #M`）标记；`finalize` 按标记查找 PR，也可以 `--pr <编号>` 指定。
+
+> **安全提示**：Kiro 路径以 `--trust-all-tools --trust-workspace` 非交互方式运行，AI 可以在仓库工作目录内执行任意工具和命令。请只在专用的开发机 / 容器中、对可信的 Intent 内容运行 runner，不要在存放其他凭据的机器上运行；runner 只会提交允许目录（`aidlc-docs/`、`app/`、`tests/`、`requirements.txt`）内的改动，所有改动仍需经过人工 Gate。
+>
+> 说明：GitHub Models（`actions/ai-inference` + `models: read`）已于 2026-07-30 退役，本模板不使用它；AI 由本地 Kiro CLI 或 Copilot cloud agent 提供。
 
 ## 6. AI 规则
 
